@@ -14,7 +14,9 @@ public class District {
     private List<Intersection> intersections = new ArrayList<>();
 
     /** Ajoute une route. L'ordre d'ajout est l'ordre d'examen aux intersections. */
-    public void addRoad(Road r) { roads.add(r); }
+    public void addRoad(Road r) { roads.add(r); 
+         r.getEnd().addIncomingRoad(r);
+    }
 
     /** Ajoute une intersection. */
     public void addIntersection(Intersection i) { intersections.add(i); }
@@ -23,7 +25,14 @@ public class District {
      * BINOME : appelle reset() sur toutes les routes et toutes les intersections.
      * Appelee par Simulation avant la premiere seconde.
      */
-    public void reset() { }
+    public void reset() { //pourquoi on utilise pas clear?
+        for (Road road : roads) {
+            road.reset();
+        }
+        for (Intersection intersection : intersections) {
+            intersection.reset();
+        }
+    }
 
     public List<Road> getRoads() { return roads; }
     public List<Intersection> getIntersections() { return intersections; }

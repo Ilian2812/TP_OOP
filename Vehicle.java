@@ -106,6 +106,12 @@ public abstract class Vehicle {
      * Mes methodes passed et getActualSpeed lisent lastStart et lastEnd. C'est moveVehicles qui appelle move.
      */
     public void move(int time) {
+        lastStart = position;
+        position +=Math.min(usualSpeed * 1000 / 3600, getCurrentRoad().getLength()-position);
+        lastEnd = position;
+          if( getCurrentRoad().getLength() <= position) {
+            arrivalTime = time;
+        }
     }
 
     /** Vrai quand le vehicule est au bout de la derniere route de son itineraire. */
@@ -116,7 +122,7 @@ public abstract class Vehicle {
 
     /** Vrai si le dernier deplacement est passe devant la position p de la route. */
     public boolean passed(double p) {
-            return lastStart <= p && lastEnd >= p;
+            return lastStart <= p && lastEnd >= p;//j ai pas compris 
    
     }
 

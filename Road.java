@@ -17,7 +17,11 @@ public abstract class Road {
     private Intersection end;       // ou elle se termine
     private double length;          // metres
     private double speedLimit;      // km/h
-
+    private List<Vehicle> fill = new ArrayList<>();//la fill d attente de voiture sur cet route 
+    private List<Vehicle> movedVehicles = new ArrayList<>();//la fill de voiture qui a bouge sur cet route;
+    private Vehicle lastCrossed ; //le dernier vehicule qui a traverse sur cet route
+    private int timecrossed; //la seconde ou le dernier vehicule a traverse sur cet route
+    private List<Vehicle> drivinVehicles= new ArrayList<>(); //les vehicules qui sont toujours en train de rouler sur cet route
     public Road(String code, String name, Intersection start, Intersection end,
                 double length, double speedLimit) {
         this.code = code;
@@ -26,6 +30,8 @@ public abstract class Road {
         this.end = end;
         this.length = length;
         this.speedLimit = speedLimit;
+        this.lastCrossed = null;
+        this.timecrossed = 0;
     }
 
     /**
@@ -36,11 +42,15 @@ public abstract class Road {
      */
     public abstract boolean isAllowed(Vehicle v);
 
+    public Vehicle getFirstVehicle() { if(!fill.isEmpty()){return fill.get(0);}
+     else{return null;} }
     /**
      * BINOME : range le vehicule qui entre sur la route, dans l'ordre d'entree.
      * C'est enterNextRoad() qui l'appelle, pas toi.
      */
-    public void addVehicle(Vehicle v) { }
+    public void addVehicle(Vehicle v) {
+       drivinVehicles.add(v);
+     }
 
     /**
      * BINOME : appelee par Simulation a chaque seconde. Fais avancer avec move(time) ceux qui roulent,
@@ -49,25 +59,68 @@ public abstract class Road {
      * Une urgence (isEmergency()) passe devant, mais derriere les urgences deja la.
      */
     public void moveVehicles(int time) {
-
+        movedVehicles.clear();
+        List<Vehicle> tempList = new ArrayList<>();
+        for(Vehicle v : drivinVehicles) {
+            movedVehicles.add(v);
+        v.move(time);
+      if(v.getPosition() >= getLength()) {
+        if(!(v.hasLeft())) {
+        if(!v.isEmergency()) {
+            fill.add(v);
+        }
+        else {
+            boolean inserted = false;
+            for(int i = 0; i < fill.size(); i++) {
+                if( !fill.get(i).isEmergency()) {
+                    fill.add(i, v);
+                    inserted = true;
+                    break;
+                }
+            }
+            if(!inserted) {
+                fill.add(v);
+            }
+        }
+     }}
+        else {
+            tempList.add(v);
+        }
         
-     }
+     }drivinVehicles=tempList;
+    }
 
     /**
      * BINOME : ceux qui ont roule ici pendant cette seconde, meme s'ils ont ensuite traverse ou quitte
      * le quartier. Vide cette liste au debut de chaque moveVehicles, pas au moment de la traversee :
      * mes radars et mes agents la lisent apres la traversee.
      */
-    public List<Vehicle> getMovedVehicles() { return new ArrayList<>(); }
-
+    public List<Vehicle> getMovedVehicles() { return movedVehicles; }
+    public Vehicle removeFirstVehicle(int time) {
+        if(!fill.isEmpty()) {
+            Vehicle v = fill.remove(0);
+            lastCrossed = v;
+            timecrossed=time;
+            return v;
+        }
+        return null;
+    }
     /**
      * BINOME : le vehicule qui a traverse depuis cette route a la seconde time, ou null.
      * Utilisee par ma camera.
      */
-    public Vehicle getLastCrossed(int time) { return null; }
+    public Vehicle getLastCrossed(int time) {if(time == timecrossed) return lastCrossed;
+    else return null;}
+     
 
     /** BINOME : vide la route, la file et tout ce que tu as memorise. Appelee par District.reset(). */
-    public void reset() { }
+    public void reset() { 
+        fill.clear();
+        movedVehicles.clear();
+        lastCrossed = null;
+        timecrossed = 0;
+        drivinVehicles.clear();
+    }
 
     public String getCode() { return code; }
     public String getName() { return name; }
