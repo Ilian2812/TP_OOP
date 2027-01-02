@@ -12,6 +12,7 @@ public class Simulation {
     private Placement placement;
     private int time;                    // la seconde actuelle
     private OffenceRegister register;
+    private int displayTime = 0;         // seconde ou on affiche le quartier, 0 pour jamais
 
     public Simulation(District district, Scenario scenario, Placement placement) {
         this.district = district;
@@ -57,8 +58,29 @@ public class Simulation {
         for (EnforcementUnit u : placement.getUnits()) {       // e. detection
             u.detect(time, register);
         }
+        if (time == displayTime) {
+            displayState();
+        }
     }
     register.removeEmergency();
+    }
+
+    /** Choisit la seconde ou on affiche l'etat du quartier. */
+    public void setDisplayTime(int t) {
+        displayTime = t;
+    }
+
+    /** Affiche les feux et les vehicules de chaque route, a la seconde actuelle. */
+    private void displayState() {
+        System.out.println("=== SECOND " + time + " ===");
+        for (Intersection i : district.getIntersections()) {
+            if (i instanceof TrafficLightIntersection) {
+                ((TrafficLightIntersection) i).displayLights();
+            }
+        }
+        for (Road r : district.getRoads()) {
+            r.displayVehicles();
+        }
     }
 
     /** Nombre d'infractions commises par tous les vehicules. */

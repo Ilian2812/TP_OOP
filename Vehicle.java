@@ -85,33 +85,16 @@ public abstract class Vehicle {
     }
     }
 
-    /*
-     * BINOME : mes methodes et mes classes dont tu as besoin, avec l'endroit ou t'en servir.
-     * - enterNextRoad() : passe a la route suivante, appelle addVehicle, note vitesse et route interdite (crossVehicles)
-     * - commit(route, type) : note une infraction, ne fait rien pour une urgence (crossVehicles)
-     * - getCurrentRoad() : la route actuelle, null avant le depart (move)
-     * - hasLeft() : vrai au bout de la derniere route (moveVehicles)
-     * - isEmergency() : vrai pour une urgence (file d'attente et canCross)
-     * - runsRedLights() : vrai s'il grille les feux (canCross de l'intersection a feux)
-     * - getArrivalTime() : seconde d'arrivee au bout de la route (intersection avec agent)
-     * - getPosition() : position sur la route, en metres (moveVehicles)
-     * - getMaxSpeed() et legalSpeed(route) : vitesse maximale et vitesse legale, en km/h (isAllowed de l'autoroute)
-     * - HeavyVehicle : la classe des poids lourds (isAllowed d'une rue fermee aux poids lourds)
-     * - PoliceOfficer : matricule et nom, superclass de ton agent de circulation
-     */
-
-    /**
-     * BINOME : a ecrire. Un deplacement d'une seconde : usualSpeed * 1000 / 3600 metres, sans depasser
-     * le bout de getCurrentRoad(). Mets a jour lastStart, lastEnd et position ; au bout, arrivalTime = time.
-     * Mes methodes passed et getActualSpeed lisent lastStart et lastEnd. C'est moveVehicles qui appelle move.
-     */
+    /** Avance d'une seconde, sans depasser le bout de la route. */
     public void move(int time) {
+        double length = getCurrentRoad().getLength();
         lastStart = position;
-        position +=Math.min(usualSpeed * 1000 / 3600, getCurrentRoad().getLength()-position);
-        lastEnd = position;
-          if( getCurrentRoad().getLength() <= position) {
+        position = position + usualSpeed * 1000 / 3600;
+        if (position >= length - EPSILON) {     // au bout, meme avec un petit arrondi
+            position = length;
             arrivalTime = time;
         }
+        lastEnd = position;
     }
 
     /** Vrai quand le vehicule est au bout de la derniere route de son itineraire. */
@@ -122,7 +105,7 @@ public abstract class Vehicle {
 
     /** Vrai si le dernier deplacement est passe devant la position p de la route. */
     public boolean passed(double p) {
-            return lastStart <= p && lastEnd >= p;//j ai pas compris 
+            return lastStart <= p + EPSILON && lastEnd >= p - EPSILON;
    
     }
 

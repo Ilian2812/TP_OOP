@@ -3,9 +3,6 @@ import java.util.*;
 /**
  * Le quartier : toutes ses routes et toutes ses intersections.
  *
- * BINOME : tu peux ajouter ce que tu veux, mais ne change pas les signatures ci-dessous : ma partie les appelle.
- * Il te reste a ajouter de quoi fermer une rue urbaine aux poids lourds et afficher le reseau.
- *
  * @author Harbili Farouk
  */
 public class District {
@@ -21,16 +18,30 @@ public class District {
     /** Ajoute une intersection. */
     public void addIntersection(Intersection i) { intersections.add(i); }
 
-    /**
-     * BINOME : appelle reset() sur toutes les routes et toutes les intersections.
-     * Appelee par Simulation avant la premiere seconde.
-     */
-    public void reset() { //pourquoi on utilise pas clear?
+    /** Vide les routes et remet les intersections dans leur etat de depart. */
+    public void reset() {
         for (Road road : roads) {
             road.reset();
         }
         for (Intersection intersection : intersections) {
             intersection.reset();
+        }
+    }
+
+    /** Ferme une rue urbaine aux poids lourds. */
+    public void closeToHeavy(UrbanStreet s) {
+        s.setAllowheavyVehicles(false);
+    }
+
+    /** Affiche le reseau : les intersections, puis les routes. */
+    public void display() {
+        System.out.println("=== NETWORK ===");
+        for (Intersection i : intersections) {
+            System.out.println(i.getCode() + " | " + i.getName());
+        }
+        for (Road r : roads) {
+            System.out.println(r.getCode() + " | " + r.getName() + " | " + r.getStart().getCode() + " -> "
+                    + r.getEnd().getCode() + " | " + r.getLength() + " m | " + r.getSpeedLimit() + " km/h");
         }
     }
 

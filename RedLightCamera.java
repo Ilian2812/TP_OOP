@@ -12,7 +12,7 @@ public class RedLightCamera implements EnforcementUnit {
     public RedLightCamera(Road road) {
         this.road = road;
         if (road.getEnd() instanceof TrafficLightIntersection) {
-        TrafficLightIntersection i = (TrafficLightIntersection) road.getEnd();//question:a quoi sert le cast?
+        TrafficLightIntersection i = (TrafficLightIntersection) road.getEnd();
         light = i.getLight(road);
     }
     }

@@ -14,10 +14,7 @@ public class TrafficLight {
         this.cpt = 0;
     }
 
-    /**
-     * BINOME : compte une seconde de plus et change de couleur si besoin : vert 30 s, orange 5 s, rouge 35 s.
-     * Les deux feux alternent : au depart, le premier est vert et le second est rouge.
-     */
+    /** Compte une seconde de plus et change de couleur : vert 30 s, orange 5 s, rouge 35 s. */
     public void updateColor() {
         cpt++;
         if (cpt ==30 && color==LightColor.GREEN) {
@@ -31,11 +28,13 @@ public class TrafficLight {
         }
         
      }
+
+    /** Remet la couleur de depart. */
      public void reset() {
         color = firstcolor;
         cpt = 0;
     }
 
-    /** BINOME : la couleur actuelle. Utilisee par ma camera. */
+    /** La couleur actuelle. */
     public LightColor getColor() { return color; }
 }

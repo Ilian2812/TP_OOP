@@ -2,10 +2,6 @@ import java.util.*;
 /**
  * Une intersection reglee par des feux.
  *
- * BINOME : redefinis aussi updateLights(), qui fait avancer les deux feux avec updateColor(), et reset().
- * Dans reset(), remets la couleur de depart sur les memes objets TrafficLight, sans new :
- * ma camera garde une reference vers son feu, elle regarderait l'ancien.
- *
  * @author Harbili Farouk
  */
 public class TrafficLightIntersection extends Intersection {
@@ -23,6 +19,8 @@ public class TrafficLightIntersection extends Intersection {
         light1.updateColor();
         light2.updateColor();
     }
+
+    /** Relie une route au premier feu (1) ou au second feu (2). */
     public void addRoad(Road road, int i) {
         if (i == 1) {
             roadToLight.put(road, light1);
@@ -34,17 +32,16 @@ public class TrafficLightIntersection extends Intersection {
             throw new IllegalArgumentException("Invalid light index: " + i);
         }}
     }
-    /** BINOME : le feu qui commande la route r. Utilisee par le constructor de ma camera. */
+
+    /** Le feu qui commande la route r. */
     public TrafficLight getLight(Road r) { return roadToLight.get(r); }
     @Override
     public void reset() {
         light1.reset();
         light2.reset();
     }
-    /**
-     * BINOME : vrai si le feu de from est vert, ou si le premier de la file est une urgence (isEmergency())
-     * ou grille les feux (runsRedLights()).
-     */
+
+    /** Vrai si le feu est vert, si c'est une urgence, ou si le vehicule grille les feux. */
     @Override
     public boolean canCross(Road from) { 
         if(from.getFirstVehicle() != null) {
@@ -55,10 +52,16 @@ public class TrafficLightIntersection extends Intersection {
         return false;
      }
 
+    /** Note l'infraction si le vehicule traverse au rouge. */
 @Override
 protected void beforeCrossing(Road road, Vehicle v) {
         if (getLight(road).getColor() == LightColor.RED) {
         v.commit(road, OffenceType.RED_LIGHT);
     }
       }
+
+    /** Affiche la couleur des deux feux. */
+    public void displayLights() {
+        System.out.println("Lights of " + getCode() + ": " + light1.getColor() + " / " + light2.getColor());
+    }
 }

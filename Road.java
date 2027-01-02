@@ -3,10 +3,6 @@ import java.util.*;
 /**
  * Une route du quartier : elle relie deux intersections et contient les vehicules qui y roulent.
  *
- * BINOME : tu peux ajouter ce que tu veux, mais ne change pas les signatures ci-dessous : ma partie les appelle.
- * Il te reste a creer ses classes derivees : la rue urbaine, qu'on peut fermer aux poids lourds,
- * et le troncon d'autoroute, avec une vitesse minimale.
- *
  * @author Harbili Farouk
  */
 public abstract class Road {
@@ -34,30 +30,19 @@ public abstract class Road {
         this.timecrossed = 0;
     }
 
-    /**
-     * BINOME : a ecrire dans tes classes derivees. Vrai si v a le droit de rouler ici.
-     * Rue urbaine : refuse un HeavyVehicle si elle est fermee aux poids lourds.
-     * Autoroute : refuse si getMaxSpeed() ou legalSpeed(this) est sous la vitesse minimale.
-     * Appelee par enterNextRoad() et par mon agent de controle.
-     */
+    /** Vrai si le vehicule v a le droit de rouler sur cette route. */
     public abstract boolean isAllowed(Vehicle v);
 
+    /** Le premier de la file d'attente, ou null si elle est vide. */
     public Vehicle getFirstVehicle() { if(!fill.isEmpty()){return fill.get(0);}
      else{return null;} }
-    /**
-     * BINOME : range le vehicule qui entre sur la route, dans l'ordre d'entree.
-     * C'est enterNextRoad() qui l'appelle, pas toi.
-     */
+
+    /** Ajoute un vehicule qui entre sur la route. */
     public void addVehicle(Vehicle v) {
        drivinVehicles.add(v);
      }
 
-    /**
-     * BINOME : appelee par Simulation a chaque seconde. Fais avancer avec move(time) ceux qui roulent,
-     * pas ceux qui attendent, dans l'ordre d'entree. Au bout de la route (getPosition()) :
-     * le vehicule sort du quartier si hasLeft(), sinon il entre dans la file.
-     * Une urgence (isEmergency()) passe devant, mais derriere les urgences deja la.
-     */
+    /** Fait avancer d'une seconde les vehicules qui roulent, puis range dans la file ceux qui arrivent au bout. */
     public void moveVehicles(int time) {
         movedVehicles.clear();
         List<Vehicle> tempList = new ArrayList<>();
@@ -90,12 +75,10 @@ public abstract class Road {
      }drivinVehicles=tempList;
     }
 
-    /**
-     * BINOME : ceux qui ont roule ici pendant cette seconde, meme s'ils ont ensuite traverse ou quitte
-     * le quartier. Vide cette liste au debut de chaque moveVehicles, pas au moment de la traversee :
-     * mes radars et mes agents la lisent apres la traversee.
-     */
+    /** Les vehicules qui ont roule ici pendant cette seconde, meme s'ils ont ensuite traverse. */
     public List<Vehicle> getMovedVehicles() { return movedVehicles; }
+
+    /** Retire le premier de la file et retient qu'il a traverse a la seconde time. */
     public Vehicle removeFirstVehicle(int time) {
         if(!fill.isEmpty()) {
             Vehicle v = fill.remove(0);
@@ -105,21 +88,31 @@ public abstract class Road {
         }
         return null;
     }
-    /**
-     * BINOME : le vehicule qui a traverse depuis cette route a la seconde time, ou null.
-     * Utilisee par ma camera.
-     */
+
+    /** Le vehicule qui a traverse depuis cette route a la seconde time, ou null. */
     public Vehicle getLastCrossed(int time) {if(time == timecrossed) return lastCrossed;
     else return null;}
      
 
-    /** BINOME : vide la route, la file et tout ce que tu as memorise. Appelee par District.reset(). */
+    /** Vide la route et sa file d'attente. */
     public void reset() { 
         fill.clear();
         movedVehicles.clear();
         lastCrossed = null;
         timecrossed = 0;
         drivinVehicles.clear();
+    }
+
+    /** Affiche les vehicules de la route : ceux qui roulent, puis ceux qui attendent au bout. */
+    public void displayVehicles() {
+        System.out.println("Vehicles on " + code + ":");
+        for (Vehicle v : drivinVehicles) {
+            System.out.println("  " + v + " | " + String.format(Locale.US, "%.1f", v.getPosition()) + " m | "
+                    + v.getUsualSpeed() + " km/h");
+        }
+        for (Vehicle v : fill) {
+            System.out.println("  " + v + " | " + String.format(Locale.US, "%.1f", v.getPosition()) + " m | 0.0 km/h (waiting)");
+        }
     }
 
     public String getCode() { return code; }
